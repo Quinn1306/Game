@@ -1,0 +1,443 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+<meta charset="UTF-8" />
+<meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=no" />
+<meta name="theme-color" content="#141414" />
+<meta name="apple-mobile-web-app-capable" content="yes" />
+<meta name="apple-mobile-web-app-status-bar-style" content="black" />
+<title>NUMFLIX</title>
+<link href="https://fonts.googleapis.com/css2?family=Barlow:wght@400;700;900&display=swap" rel="stylesheet" />
+<style>
+*, *::before, *::after { box-sizing: border-box; margin: 0; padding: 0; -webkit-tap-highlight-color: transparent; }
+html, body { background: #141414; color: #fff; font-family: 'Barlow', sans-serif; min-height: 100dvh; overscroll-behavior: none; }
+.root { max-width: 480px; margin: 0 auto; min-height: 100dvh; display: flex; flex-direction: column; }
+.root::before { content: ''; position: fixed; top: 0; left: 0; right: 0; height: 3px; background: #E50914; z-index: 99; }
+.hdr { padding: 22px 24px 0; display: flex; align-items: center; gap: 10px; }
+.logo { font-weight: 900; font-size: 22px; color: #E50914; text-transform: uppercase; }
+.logo span { color: #fff; }
+.badge { font-size: 10px; font-weight: 700; background: #E50914; color: #fff; padding: 2px 8px; border-radius: 3px; letter-spacing: 1px; text-transform: uppercase; }
+.screen { display: none; flex: 1; flex-direction: column; align-items: center; justify-content: center; gap: 16px; padding: 24px 24px 52px; }
+.screen.on { display: flex; }
+.title { font-size: 28px; font-weight: 900; text-align: center; text-transform: uppercase; letter-spacing: 1px; line-height: 1.1; }
+.red { color: #E50914; }
+.sub { font-size: 14px; color: #aaa; text-align: center; line-height: 1.6; max-width: 300px; }
+.btn { width: 100%; max-width: 340px; padding: 15px; font-size: 15px; font-weight: 700; font-family: 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: 1px; background: #E50914; color: #fff; border: none; border-radius: 4px; cursor: pointer; touch-action: manipulation; transition: opacity .1s, transform .1s; }
+.btn:active { opacity: .8; transform: scale(.97); }
+.btn.out { background: transparent; border: 2px solid #555; }
+.btn.out:active { border-color: #fff; }
+.btn:disabled { opacity: .35; pointer-events: none; }
+.code-box { background: #1e1e1e; border: 2px solid #E50914; border-radius: 8px; padding: 14px 28px; font-size: 40px; font-weight: 900; letter-spacing: 10px; text-align: center; }
+.copy-btn { font-size: 13px; font-weight: 700; color: #E50914; background: none; border: 1px solid #E50914; border-radius: 4px; padding: 8px 20px; cursor: pointer; font-family: 'Barlow', sans-serif; text-transform: uppercase; letter-spacing: 1px; touch-action: manipulation; }
+.num-big { font-size: 80px; font-weight: 900; letter-spacing: -3px; text-shadow: 0 0 40px rgba(229,9,20,.3); text-align: center; line-height: 1; min-width: 150px; }
+.pad { display: grid; grid-template-columns: repeat(5,1fr); gap: 8px; width: 100%; max-width: 340px; }
+.pad button { padding: 13px 0; font-size: 17px; font-weight: 700; font-family: 'Barlow', sans-serif; background: #222; border: 1px solid #333; border-radius: 5px; color: #fff; cursor: pointer; touch-action: manipulation; }
+.pad button:active { background: #333; transform: scale(.91); }
+.pad button.del { color: #E50914; }
+.hint { width: 100%; max-width: 340px; padding: 12px 16px; border-radius: 4px; font-size: 14px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; text-align: center; }
+.hint.lo { background: #0d1f33; border: 1px solid #378ADD; color: #85B7EB; }
+.hint.hi { background: #2a1010; border: 1px solid #E50914; color: #f0997b; }
+.rlabel { font-size: 12px; font-weight: 700; color: #666; text-transform: uppercase; letter-spacing: 1px; }
+.chips { display: flex; gap: 6px; flex-wrap: wrap; justify-content: center; max-width: 340px; }
+.chip { font-size: 12px; font-weight: 700; padding: 3px 10px; border-radius: 3px; background: #222; color: #888; border: 1px solid #333; }
+.div { display: flex; align-items: center; gap: 12px; width: 100%; max-width: 340px; }
+.div-line { flex: 1; height: 1px; background: #2a2a2a; }
+.div-txt { font-size: 11px; color: #555; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+.join-in { width: 100%; max-width: 340px; text-align: center; font-size: 28px; font-weight: 900; font-family: 'Barlow', sans-serif; letter-spacing: 8px; text-transform: uppercase; background: #1e1e1e; border: 1px solid #444; border-radius: 5px; color: #fff; padding: 13px; outline: none; -webkit-appearance: none; }
+.join-in:focus { border-color: #E50914; }
+.bar { width: 220px; height: 3px; background: #2a2a2a; border-radius: 2px; overflow: hidden; }
+.bar-fill { height: 100%; background: #E50914; border-radius: 2px; animation: ld 1.6s ease-in-out infinite; }
+@keyframes ld { 0%{width:0%;margin-left:0%} 50%{width:60%;margin-left:20%} 100%{width:0%;margin-left:100%} }
+.spill { display: flex; align-items: center; gap: 6px; font-size: 12px; font-weight: 700; color: #639922; text-transform: uppercase; letter-spacing: 1px; }
+.spill-dot { width: 7px; height: 7px; border-radius: 50%; background: #639922; animation: bk 2s ease-in-out infinite; }
+@keyframes bk { 0%,100%{opacity:1} 50%{opacity:.3} }
+.rcards { display: flex; gap: 12px; width: 100%; max-width: 340px; }
+.rcard { flex: 1; padding: 18px 10px; background: #1a1a1a; border: 1px solid #333; border-radius: 8px; cursor: pointer; text-align: center; touch-action: manipulation; }
+.rcard:active { border-color: #E50914; transform: scale(.96); }
+.ri { font-size: 26px; margin-bottom: 8px; }
+.rl { font-size: 13px; font-weight: 700; text-transform: uppercase; letter-spacing: .5px; }
+.rs { font-size: 11px; color: #666; margin-top: 4px; }
+.err { font-size: 13px; color: #E50914; font-weight: 700; text-align: center; min-height: 18px; }
+.end-ico { font-size: 58px; }
+.cstat { font-size: 11px; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; padding: 4px 12px; border-radius: 3px; }
+.cstat.ok { color: #639922; background: #0f2010; border: 1px solid #3B6D11; }
+.cstat.wait { color: #BA7517; background: #1a1500; border: 1px solid #854F0B; }
+.cstat.bad { color: #E50914; background: #2a1010; border: 1px solid #993C1D; }
+.wblock { display: flex; flex-direction: column; align-items: center; gap: 12px; }
+.wlabel { font-size: 11px; color: #555; font-weight: 700; text-transform: uppercase; letter-spacing: 1px; }
+</style>
+</head>
+<body>
+<div class="root">
+  <div class="hdr">
+    <div class="logo">Num<span>flix</span></div>
+    <div class="badge">Live</div>
+  </div>
+
+  <div id="s-home" class="screen on">
+    <div class="title">Guess the <span class="red">number</span></div>
+    <p class="sub">Create a room and share the 4-letter code with your friend.</p>
+    <button class="btn" onclick="createRoom()">+ Create a room</button>
+    <div class="div"><div class="div-line"></div><div class="div-txt">or join</div><div class="div-line"></div></div>
+    <input class="join-in" id="jin" type="text" placeholder="CODE" maxlength="4" autocomplete="off" spellcheck="false" oninput="this.value=this.value.toUpperCase().replace(/[^A-Z0-9]/g,'')" />
+    <button class="btn out" onclick="joinRoom()">Join room</button>
+    <div class="err" id="herr"></div>
+  </div>
+
+  <div id="s-lobby" class="screen">
+    <div class="title" id="lt">Room</div>
+    <div class="code-box" id="lcode"></div>
+    <button class="copy-btn" id="cbtn" onclick="copyCode()">Copy code to share</button>
+    <p class="sub" id="lmsg"></p>
+    <div id="cstat-wrap"></div>
+    <div class="wblock" id="lwait">
+      <div class="bar"><div class="bar-fill"></div></div>
+      <div class="wlabel">Waiting for player 2…</div>
+    </div>
+    <div id="lroles" style="display:none;flex-direction:column;align-items:center;gap:14px;width:100%;">
+      <p class="sub">Both connected — pick your role</p>
+      <div class="rcards">
+        <div class="rcard" onclick="pickRole('setter')"><div class="ri">🔒</div><div class="rl">Set number</div><div class="rs">You choose</div></div>
+        <div class="rcard" onclick="pickRole('guesser')"><div class="ri">🎯</div><div class="rl">Guess it</div><div class="rs">You guess</div></div>
+      </div>
+    </div>
+  </div>
+
+  <div id="s-set" class="screen">
+    <div class="rlabel">Choose your secret number (1–100)</div>
+    <div class="num-big" id="sdisp">—</div>
+    <div class="pad" id="spad"></div>
+    <button class="btn" id="sbtn" onclick="doLock()" disabled>Lock it in</button>
+  </div>
+
+  <div id="s-setwait" class="screen">
+    <div class="title">Number <span class="red">locked</span></div>
+    <p class="sub">Your friend is guessing… stay tense.</p>
+    <div class="wblock"><div class="bar"><div class="bar-fill"></div></div></div>
+    <div class="spill"><div class="spill-dot"></div>Connected live</div>
+  </div>
+
+  <div id="s-guess" class="screen">
+    <div class="rlabel" id="grange">Pick a number: 1 – 100</div>
+    <div class="num-big" id="gdisp">—</div>
+    <div id="hint-area"></div>
+    <div class="pad" id="gpad"></div>
+    <button class="btn" id="gbtn" onclick="doGuess()" disabled>Submit guess</button>
+    <div class="chips" id="chips"></div>
+  </div>
+
+  <div id="s-end" class="screen">
+    <div class="end-ico" id="eico"></div>
+    <div class="title" id="etitle"></div>
+    <p class="sub" id="emsg"></p>
+    <button class="btn" onclick="playAgain()">Play again</button>
+    <button class="btn out" style="margin-top:-4px" onclick="goHome()">Leave room</button>
+  </div>
+</div>
+
+<script>
+// Real-time via PieSocket free public tier
+const API_KEY = 'oCFNBRQQdoiSMU8xI6Jljl0UHSNs3RQNcFbh6lSL';
+const WS_BASE = 'wss://s14473.blr1.piesocket.com/v3/';
+
+let ws, roomCode, myRole, amHost;
+let setVal = '', guessVal = '', lo = 1, hi = 100, gCount = 0;
+let myId = Math.random().toString(36).slice(2, 10);
+
+// ── helpers ────────────────────────────────────────────
+function rnd4() {
+  const a = 'ABCDEFGHJKLMNPQRSTUVWXYZ23456789';
+  return Array.from({length:4}, () => a[Math.floor(Math.random()*a.length)]).join('');
+}
+
+function go(id) {
+  document.querySelectorAll('.screen').forEach(s => s.classList.remove('on'));
+  document.getElementById(id).classList.add('on');
+  window.scrollTo(0, 0);
+}
+
+function setCStat(s) {
+  const w = document.getElementById('cstat-wrap');
+  if (!w) return;
+  const map = { ok:'Connected', wait:'Connecting…', bad:'Connection error' };
+  w.innerHTML = `<div class="cstat ${s}">${map[s]||s}</div>`;
+}
+
+function showErr(msg) {
+  const e = document.getElementById('herr');
+  e.textContent = msg;
+  setTimeout(() => e.textContent = '', 3500);
+}
+
+// ── websocket ──────────────────────────────────────────
+function connect(channel, cb) {
+  const url = `${WS_BASE}${encodeURIComponent(channel)}?api_key=${API_KEY}&notify_self=1`;
+  setCStat('wait');
+  ws = new WebSocket(url);
+  ws.onopen = () => { setCStat('ok'); cb && cb(); };
+  ws.onmessage = e => {
+    try {
+      let raw = JSON.parse(e.data);
+      // PieSocket may nest the payload in .data
+      let msg = raw;
+      if (raw.data) {
+        try { msg = typeof raw.data === 'string' ? JSON.parse(raw.data) : raw.data; } catch(_){}
+      }
+      if (msg && msg._nf) onMsg(msg);
+    } catch(_) {}
+  };
+  ws.onerror = () => setCStat('bad');
+  ws.onclose = () => {};
+}
+
+function pub(obj) {
+  if (ws && ws.readyState === 1) ws.send(JSON.stringify({ ...obj, _nf: true }));
+}
+
+// ── message handler ────────────────────────────────────
+function onMsg(m) {
+  switch (m.type) {
+    case 'hello':
+      // A new player joined — only host shows role picker
+      if (amHost && m.from !== myId) {
+        document.getElementById('lwait').style.display = 'none';
+        document.getElementById('lroles').style.display = 'flex';
+        document.getElementById('lmsg').textContent = 'Player 2 connected — pick roles!';
+      }
+      break;
+
+    case 'role':
+      // { type:'role', setter: hostId, guesser: guestId }
+      myRole = (m.setter === myId) ? 'setter' : 'guesser';
+      if (myRole === 'setter') { go('s-set'); buildPad('spad','sdisp','sbtn',true); }
+      else                     { go('s-guess'); buildPad('gpad','gdisp','gbtn',false); }
+      break;
+
+    case 'locked':
+      if (myRole === 'guesser') go('s-guess');
+      break;
+
+    case 'guess':
+      if (myRole !== 'setter') return;
+      const g = m.val, s = parseInt(window._sec);
+      if (g === s) {
+        pub({ type:'result', guess:g, secret:s, count:m.count });
+        endGame(true, g, s, m.count);
+      } else {
+        pub({ type:'hint', dir: g < s ? 'lo' : 'hi', guess:g, count:m.count });
+      }
+      break;
+
+    case 'hint':
+      if (myRole !== 'guesser') return;
+      addChip(m.guess);
+      if (m.dir === 'lo') {
+        lo = Math.max(lo, m.guess + 1);
+        document.getElementById('hint-area').innerHTML = `<div class="hint lo">Too low — aim higher</div>`;
+      } else {
+        hi = Math.min(hi, m.guess - 1);
+        document.getElementById('hint-area').innerHTML = `<div class="hint hi">Too high — come down</div>`;
+      }
+      document.getElementById('grange').textContent = `Pick a number: ${lo} – ${hi}`;
+      guessVal = ''; document.getElementById('gdisp').textContent = '—';
+      document.getElementById('gbtn').disabled = true;
+      break;
+
+    case 'result':
+      addChip(m.guess);
+      endGame(myRole === 'guesser', m.guess, m.secret, m.count);
+      break;
+
+    case 'again':
+      resetState();
+      if (amHost) {
+        document.getElementById('lwait').style.display = 'none';
+        document.getElementById('lroles').style.display = 'flex';
+        document.getElementById('lmsg').textContent = 'Pick roles for the next round.';
+      } else {
+        document.getElementById('lwait').style.display = 'flex';
+        document.getElementById('lroles').style.display = 'none';
+        document.getElementById('lmsg').textContent = 'Waiting for host to assign roles…';
+      }
+      document.getElementById('lt').textContent = 'Room: ' + roomCode;
+      go('s-lobby');
+      break;
+  }
+}
+
+// ── create / join ──────────────────────────────────────
+function createRoom() {
+  roomCode = rnd4();
+  amHost   = true;
+  myRole   = null;
+  lobbySetup('Share this code', 'Send it to your friend — they open the game and enter it!');
+  connect('numflix-' + roomCode, () => {
+    pub({ type:'hello', from: myId });
+  });
+  go('s-lobby');
+}
+
+function joinRoom() {
+  const v = document.getElementById('jin').value.trim().toUpperCase();
+  if (v.length !== 4) { showErr('Enter the 4-letter code'); return; }
+  roomCode = v;
+  amHost   = false;
+  myRole   = null;
+  lobbySetup('Joining…', 'Connected! Waiting for the host to assign roles…');
+  document.getElementById('lwait').style.display = 'flex';
+  document.getElementById('lroles').style.display = 'none';
+  connect('numflix-' + roomCode, () => {
+    pub({ type:'hello', from: myId });
+  });
+  go('s-lobby');
+}
+
+function lobbySetup(title, msg) {
+  document.getElementById('lt').textContent = title;
+  document.getElementById('lcode').textContent = roomCode;
+  document.getElementById('lmsg').textContent  = msg;
+  document.getElementById('lwait').style.display  = 'flex';
+  document.getElementById('lroles').style.display = 'none';
+}
+
+function copyCode() {
+  const btn = document.getElementById('cbtn');
+  (navigator.clipboard || { writeText: () => Promise.reject() })
+    .writeText(roomCode)
+    .then(() => { btn.textContent = 'Copied!'; setTimeout(() => btn.textContent = 'Copy code to share', 2500); })
+    .catch(() => { btn.textContent = 'Code: ' + roomCode; setTimeout(() => btn.textContent = 'Copy code to share', 3000); });
+}
+
+// ── role pick (host only) ──────────────────────────────
+function pickRole(hostRole) {
+  myRole = hostRole;
+  const guestRole = hostRole === 'setter' ? 'guesser' : 'setter';
+  // Tell everyone: setter = myId if host picked setter, otherwise someone else
+  const setter  = hostRole === 'setter'  ? myId : '__guest__';
+  const guesser = hostRole === 'guesser' ? myId : '__guest__';
+  pub({ type:'role', setter, guesser });
+  // Apply locally immediately (host message arrives back to self too, but handle it uniformly)
+  if (myRole === 'setter') { go('s-set');   buildPad('spad','sdisp','sbtn',true);  }
+  else                     { go('s-guess'); buildPad('gpad','gdisp','gbtn',false); }
+}
+
+// Override onMsg for role: guest sees __guest__ as their slot
+const _onMsg = onMsg;
+window.onMsg = function(m) {
+  if (m.type === 'role') {
+    if (amHost) return; // host already applied locally in pickRole
+    // guest: if setter===myId they are setter, else guesser
+    // Since host assigned __guest__ to non-host role:
+    myRole = m.setter === myId ? 'setter' : 'guesser';
+    if (myRole === 'setter') { go('s-set');   buildPad('spad','sdisp','sbtn',true);  }
+    else                     { go('s-guess'); buildPad('gpad','gdisp','gbtn',false); }
+    return;
+  }
+  _onMsg(m);
+};
+
+// patch connect handler to use window.onMsg
+const _connect = connect;
+window.addEventListener('load', () => {});
+
+// ── numpad ────────────────────────────────────────────
+function buildPad(padId, dispId, btnId, isSetter) {
+  const pad = document.getElementById(padId);
+  pad.innerHTML = '';
+  ['1','2','3','4','5','6','7','8','9','⌫','0','✓'].forEach(k => {
+    const b = document.createElement('button');
+    b.textContent = k;
+    if (k === '⌫') b.classList.add('del');
+    b.addEventListener('click', () => numIn(k, dispId, btnId, isSetter));
+    pad.appendChild(b);
+  });
+}
+
+function numIn(k, dispId, btnId, isSetter) {
+  let v = isSetter ? setVal : guessVal;
+  if (k === '⌫') v = v.slice(0, -1);
+  else if (k === '✓') return;
+  else { if (v.length >= 3) return; v += k; }
+  if (v && parseInt(v) > 100) v = '100';
+  if (v.startsWith('0') && v.length > 1) v = v.replace(/^0+/, '') || '0';
+  if (isSetter) setVal = v; else guessVal = v;
+  document.getElementById(dispId).textContent = v || '—';
+  document.getElementById(btnId).disabled = !(v && parseInt(v) >= 1 && parseInt(v) <= 100);
+}
+
+function doLock() {
+  window._sec = setVal;
+  pub({ type: 'locked' });
+  go('s-setwait');
+}
+
+function doGuess() {
+  const g = parseInt(guessVal);
+  if (!g || g < 1 || g > 100) return;
+  gCount++;
+  pub({ type: 'guess', val: g, count: gCount });
+  document.getElementById('gbtn').disabled = true;
+}
+
+function addChip(n) {
+  const c = document.createElement('div');
+  c.className = 'chip'; c.textContent = n;
+  document.getElementById('chips').appendChild(c);
+}
+
+function endGame(iWon, guess, secret, count) {
+  const stars = count <= 5 ? '★★★' : count <= 10 ? '★★☆' : '★☆☆';
+  document.getElementById('eico').textContent  = iWon ? '🎉' : '😅';
+  document.getElementById('etitle').innerHTML  = iWon ? `You <span class="red">cracked it!</span>` : `They got it!`;
+  document.getElementById('emsg').textContent  = `The number was ${secret}. Solved in ${count} ${count===1?'guess':'guesses'} — ${stars}`;
+  go('s-end');
+}
+
+function playAgain() {
+  pub({ type: 'again' });
+  resetState();
+  if (amHost) {
+    document.getElementById('lwait').style.display  = 'none';
+    document.getElementById('lroles').style.display = 'flex';
+    document.getElementById('lmsg').textContent = 'Pick roles for the next round.';
+  } else {
+    document.getElementById('lwait').style.display  = 'flex';
+    document.getElementById('lroles').style.display = 'none';
+    document.getElementById('lmsg').textContent = 'Waiting for host to assign roles…';
+  }
+  document.getElementById('lt').textContent = 'Room: ' + roomCode;
+  go('s-lobby');
+}
+
+function resetState() {
+  setVal = ''; guessVal = ''; lo = 1; hi = 100; gCount = 0; window._sec = null;
+  const c = document.getElementById('chips');       if (c) c.innerHTML = '';
+  const h = document.getElementById('hint-area');   if (h) h.innerHTML = '';
+  const r = document.getElementById('grange');      if (r) r.textContent = 'Pick a number: 1 – 100';
+}
+
+function goHome() { if (ws) ws.close(); go('s-home'); }
+
+// Patch websocket handler to use window.onMsg after overrides
+const _origConnect = connect;
+function connect(channel, cb) {
+  const url = `${WS_BASE}${encodeURIComponent(channel)}?api_key=${API_KEY}&notify_self=1`;
+  setCStat('wait');
+  ws = new WebSocket(url);
+  ws.onopen = () => { setCStat('ok'); cb && cb(); };
+  ws.onmessage = e => {
+    try {
+      let raw = JSON.parse(e.data);
+      let msg = raw;
+      if (raw.data) {
+        try { msg = typeof raw.data === 'string' ? JSON.parse(raw.data) : raw.data; } catch(_) {}
+      }
+      if (msg && msg._nf) window.onMsg(msg);
+    } catch(_) {}
+  };
+  ws.onerror = () => setCStat('bad');
+  ws.onclose = () => {};
+}
+</script>
+</body>
+</html>
